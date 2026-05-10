@@ -1,0 +1,257 @@
+<!doctype html>
+<html style="height: 100%; margin: 0;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; background-color: #0c0c0e; color: #d1d1d1; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+    /* Fallback classes */
+    .h-full { height: 100%; }
+    .w-full { width: 100%; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+  </style>
+</head>
+<body class="font-sans flex flex-col overflow-hidden h-full">
+  <!-- Top Navigation Bar -->
+  <nav class="h-16 border-b border-white/5 flex flex-shrink-0 items-center justify-between px-8 bg-[#0c0c0e]">
+    <div class="flex items-center gap-8">
+      <span class="text-white font-serif italic text-2xl tracking-tighter">Pharma Finance</span>
+      <div class="flex gap-6 text-xs uppercase tracking-[0.2em] text-white/40 font-semibold">
+        <a href="#" class="text-white">Inventaire</a>
+        <a href="#">Transactions</a>
+        <a href="#">Finance</a>
+        <a href="#">Assistant</a>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="w-8 h-8 rounded-full border border-white/20 bg-gradient-to-tr from-[#1a1a1a] to-[#2a2a2a]"></div>
+      <span class="text-xs font-medium tracking-wide">Pharmacien</span>
+    </div>
+  </nav>
+
+  <div class="flex-1 flex overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 border-r border-white/5 p-8 flex flex-col gap-12 overflow-y-auto">
+      <section>
+        <h3 class="text-[10px] uppercase tracking-[0.3em] text-white/30 mb-6 font-bold">Aperçu Financier</h3>
+        <div class="space-y-6">
+          <div class="flex flex-col">
+            <span class="text-xs text-white/50">Revenu Total</span>
+            <span class="text-xl font-serif text-white">{{ total_revenue }}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs text-white/50">Valeur du Stock</span>
+            <span class="text-xl font-serif text-[#a3e635]">{{ stock_value }}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs text-white/50">Articles en Stock</span>
+            <span class="text-xl font-serif text-white">{{ total_stock }}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs text-white/50">Stock Faible</span>
+            <span class="text-xl font-serif {% if low_stock_count > 0 %}text-red-400{% else %}text-white{% endif %}">{{ low_stock_count }} alertes</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-auto">
+        <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/5">
+          <p class="text-xs italic font-serif text-white/70 leading-relaxed mb-4">"Gérer le stock, c'est maîtriser la santé financière."</p>
+          <div class="h-1 w-12 bg-[#a3e635]"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 p-10 flex flex-col gap-8 overflow-y-auto">
+      <header class="flex justify-between items-end flex-shrink-0">
+        <div>
+          <h1 class="text-4xl font-serif text-white mb-2 tracking-tight">Opérations & Ventes</h1>
+          <p class="text-sm text-white/40">Gérer les flux de médicaments et analyser les performances financières.</p>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flex flex-col gap-2">
+            {% for category, message in messages %}
+              <div class="p-4 rounded border {% if category == 'error' %}bg-red-500/10 border-red-500/20 text-red-400{% else %}bg-[#a3e635]/10 border-[#a3e635]/20 text-[#a3e635]{% endif %} text-sm">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Forms Section -->
+      <div class="grid grid-cols-2 gap-6">
+        <!-- Vente / Selection -->
+        <div class="p-6 rounded-2xl flex flex-col bg-white/[0.02] border border-white/5 relative overflow-hidden">
+          <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 40px 40px;"></div>
+          <div class="relative z-10 flex-1 flex flex-col">
+            <h3 class="text-[10px] uppercase tracking-[0.2em] text-white/40 block mb-4">Sélection / Vente</h3>
+            <form action="{{ url_for('select_article') }}" method="post" class="flex flex-col gap-4 flex-1">
+              <div>
+                <label class="text-xs text-white/50 block mb-1">ID ou Nom de l'Article</label>
+                <input type="text" name="query" value="{{ form_query or '' }}" class="w-full bg-white/5 border border-white/10 rounded px-4 py-2 text-sm text-white focus:outline-none focus:border-[#a3e635]" required>
+              </div>
+              <div>
+                <label class="text-xs text-white/50 block mb-1">Quantité</label>
+                <input type="number" name="quantity" value="{{ form_quantity or '1' }}" min="1" class="w-full bg-white/5 border border-white/10 rounded px-4 py-2 text-sm text-white focus:outline-none focus:border-[#a3e635]" required>
+              </div>
+              <div class="flex gap-2 mt-auto pt-4">
+                <button type="submit" class="flex-1 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded text-[10px] uppercase tracking-widest transition-all">Vérifier</button>
+                <button type="submit" formaction="{{ url_for('sell_article') }}" class="flex-1 px-4 py-2 bg-[#a3e635] text-black hover:bg-[#b4f746] rounded text-[10px] uppercase tracking-widest font-bold transition-all">Encaisser</button>
+              </div>
+            </form>
+
+            {% if active_article %}
+              <div class="mt-6 pt-6 border-t border-white/10">
+                <h4 class="text-sm font-medium text-white mb-2">Article Sélectionné</h4>
+                <div class="text-xs text-white/70 space-y-1">
+                  <p><strong>Nom:</strong> {{ active_article.nom }} ({{ active_article.id_unique }})</p>
+                  <p><strong>Stock:</strong> {{ active_article.quantite_stock }} | <strong>Prix unitaire:</strong> <span class="text-[#a3e635]">{{ active_article.prix_formate }}</span></p>
+                  <p><strong>Rayon:</strong> {{ active_article.emplacement_rayon }}</p>
+                </div>
+                {% if selection_messages %}
+                  <div class="mt-4 p-3 bg-white/5 rounded text-xs text-white/60 space-y-1">
+                    {% for msg in selection_messages %}
+                      <p>{{ msg }}</p>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                {% if vision_message %}
+                  <div class="mt-4 p-3 bg-[#a3e635]/10 border border-[#a3e635]/20 text-[#a3e635] rounded text-xs">
+                    <p class="mb-2">{{ vision_message }}</p>
+                    {% if vision_image %}
+                      <img src="{{ url_for('static_files', filename=vision_image) }}" class="w-full rounded border border-[#a3e635]/30 mt-2" alt="Détection">
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Ajustement -->
+        <div class="p-6 rounded-2xl flex flex-col bg-white/[0.02] border border-white/5 relative overflow-hidden">
+          <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 40px 40px;"></div>
+          <div class="relative z-10 flex-1 flex flex-col">
+            <h3 class="text-[10px] uppercase tracking-[0.2em] text-white/40 block mb-4">Ajuster le Stock</h3>
+            <form action="{{ url_for('adjust_article_stock') }}" method="post" class="flex flex-col gap-4 flex-1">
+              <div>
+                <label class="text-xs text-white/50 block mb-1">ID ou Nom</label>
+                <input type="text" name="adjust_query" class="w-full bg-white/5 border border-white/10 rounded px-4 py-2 text-sm text-white focus:outline-none focus:border-[#a3e635]" required>
+              </div>
+              <div class="flex gap-4">
+                <div class="flex-1">
+                  <label class="text-xs text-white/50 block mb-1">Quantité</label>
+                  <input type="number" name="adjust_quantity" value="1" min="1" class="w-full bg-white/5 border border-white/10 rounded px-4 py-2 text-sm text-white focus:outline-none focus:border-[#a3e635]" required>
+                </div>
+                <div class="flex-1">
+                  <label class="text-xs text-white/50 block mb-1">Opération</label>
+                  <select name="operation" class="w-full bg-white/5 border border-white/10 rounded px-4 py-2 text-sm text-white focus:outline-none focus:border-[#a3e635] appearance-none" required>
+                    <option value="ajouter" class="bg-[#1a1a1a]">Ajouter (+)</option>
+                    <option value="retirer" class="bg-[#1a1a1a]">Retirer (-)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="mt-auto px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded text-[10px] uppercase tracking-widest transition-all">Confirmer l'Ajustement</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Grid -->
+      <div class="mt-8">
+        <h3 class="text-[10px] uppercase tracking-[0.2em] text-white/40 block mb-6 font-bold">Inventaire Actuel</h3>
+        <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {% for article in inventory %}
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex flex-col justify-between hover:bg-white/5 transition-colors">
+              <div>
+                <div class="flex justify-between items-start mb-2">
+                  <span class="text-xs font-mono text-[#a3e635]/80">{{ article.id_unique }}</span>
+                  <span class="text-[10px] uppercase text-white/30">{{ article.emplacement_rayon }}</span>
+                </div>
+                <h4 class="text-sm text-white font-medium mb-1">{{ article.nom }}</h4>
+                <p class="text-xs text-white/40 mb-4">{{ article.classe_therapeutique }}</p>
+              </div>
+              <div class="flex justify-between items-end border-t border-white/5 pt-3">
+                <div>
+                  <span class="block text-[10px] uppercase text-white/40 mb-1">Stock</span>
+                  <span class="text-lg font-serif {% if article.quantite_stock == 0 %}text-red-500{% elif article.quantite_stock <= 20 %}text-yellow-500{% else %}text-white{% endif %}">
+                    {{ article.quantite_stock }}
+                  </span>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[10px] uppercase text-white/40 mb-1">Prix</span>
+                  <span class="text-sm font-serif text-[#a3e635]">{{ article.prix_formate }}</span>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Panel -->
+    <aside class="w-80 border-l border-white/5 bg-white/[0.01] p-8 flex flex-col overflow-y-auto">
+      <h3 class="text-[10px] uppercase tracking-[0.3em] text-white/30 mb-8 font-bold">Registre Récent</h3>
+      <div class="flex flex-col gap-6 mb-12">
+        {% for tx in transactions %}
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-white font-medium">{{ tx.article_id }}</p>
+              <p class="text-[10px] text-white/30 uppercase tracking-tighter">{{ tx.action }} • {{ tx.status }}</p>
+              <p class="text-[10px] text-white/50 mt-1" title="{{ tx.message }}">{{ tx.message[:30] }}{% if tx.message|length > 30 %}...{% endif %}</p>
+            </div>
+            {% if tx.action == 'DELIVERY' and tx.status == 'CONFIRMED' %}
+              <span class="text-xs font-serif text-white">Vendu</span>
+              <span class="text-xs font-serif text-[#a3e635]">+{{ tx.quantity }}</span> <!-- Usually we lose stock and gain money -->
+            {% elif tx.action == 'ADJUST_ADD' and tx.status == 'CONFIRMED' %}
+              <span class="text-xs font-serif text-white/60">+{{ tx.quantity }} stock</span>
+            {% elif tx.action == 'ADJUST_REMOVE' and tx.status == 'CONFIRMED' %}
+               <span class="text-xs font-serif text-red-500">-{{ tx.quantity }} stock</span>
+            {% else %}
+               <span class="text-xs font-serif text-white/40">{{ tx.quantity }}</span>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="text-xs text-white/30">Aucune transaction enregistrée.</p>
+        {% endfor %}
+      </div>
+
+      <div class="mt-auto flex flex-col gap-6">
+        <!-- Assistant LLM Form -->
+        <div class="bg-white/[0.03] p-6 rounded-2xl border border-white/5">
+          <h3 class="text-[10px] uppercase tracking-[0.2em] text-white/40 block mb-4">Assistant Financier & App</h3>
+          <form action="{{ url_for('prepare_assistant_context') }}" method="post" class="flex flex-col gap-3">
+            <textarea name="symptoms" rows="3" placeholder="Saisir la requête client ou financière..." class="w-full bg-white/5 border border-white/10 rounded p-3 text-xs text-white focus:outline-none focus:border-[#a3e635] resize-none">{{ symptoms or '' }}</textarea>
+            <button type="submit" class="px-3 py-2 bg-[#a3e635]/10 hover:bg-[#a3e635]/20 text-[#a3e635] border border-[#a3e635]/20 rounded text-[10px] uppercase tracking-widest transition-all text-center">Préparer Contexte</button>
+          </form>
+          {% if llm_context %}
+            <div class="mt-4 pt-4 border-t border-white/10">
+              <span class="text-[10px] uppercase text-white/30 mb-2 block">Contexte Généré:</span>
+              <pre class="text-[10px] text-white/50 whitespace-pre-wrap font-mono max-h-40 overflow-y-auto">{{ llm_context }}</pre>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="bg-white/[0.03] p-6 rounded-2xl border border-white/5">
+           <div class="flex items-center gap-2 mb-4">
+             <div class="w-2 h-2 rounded-full bg-[#a3e635]"></div>
+             <span class="text-[10px] uppercase tracking-widest text-white/50">Flux Financiers</span>
+           </div>
+           <p class="text-[11px] text-white/40 leading-snug">Ventes actives. L'évaluation en temps réel du stock médical est activée avec intégration des valorisations.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+id_unique,nom,classe_therapeutique,emplacement_rayon,quantite_stock,prix,image_path
+MED-001,Amoxicilline 500mg,Antibiotique,A1,50,15000,images/med001.svg
+MED-002,Paracetamol 1000mg,Antalgique,B2,120,5000,images/med002.svg
+MED-003,Ibuprofene 400mg,Anti-inflammatoire,B3,80,8500,images/med003.svg
+MED-004,Cetirizine 10mg,Antihistaminique,C1,45,12000,images/med004.svg
+MED-005,Loratadine 10mg,Antihistaminique,C2,30,11000,images/med005.svg
+MED-006,Omeprazole 20mg,Antiulcereux,D1,60,18000,images/med006.svg
+MED-007,Vitamine C 500mg,Vitamine,E1,200,4500,images/med007.svg
+MED-008,Magnesium 300mg,Complement,E2,90,22000,images/med008.svg
